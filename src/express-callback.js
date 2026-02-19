@@ -2,6 +2,7 @@ import { hrtime } from 'node:process'
 import getStatusByError from './error-status.js'
 import { parseParams, parsePost } from './params.js'
 import { getRequestBodySchema } from './dates.js'
+import { safeLog } from './safe-log.js'
 
 /**
  * @typedef {import('express-serve-static-core').Request} Request
@@ -79,7 +80,7 @@ export const makeExpressCallback
         const responseBody = await controller(feedback)
         const responseTime = hrtime(startTime)[1] / 1000000 // convert to milliseconds
 
-        logger.debug({
+        safeLog(logger, 'debug', {
           url,
           parameters,
           post: parsedPost,
@@ -96,11 +97,7 @@ export const makeExpressCallback
       } catch (error) {
         const errorCodeStatus = getStatusByError(error)
 
-        if (errorCodeStatus >= 500) {
-          logger.error(error)
-        } else {
-          logger.warn(error)
-        }
+        safeLog(logger, errorCodeStatus >= 500 ? 'error' : 'warn', error)
 
         response.status(errorCodeStatus)
 

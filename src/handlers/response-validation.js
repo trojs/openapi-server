@@ -1,4 +1,5 @@
 import { getResponseSchema, serializeDates } from '../dates.js'
+import { safeLog } from '../safe-log.js'
 
 export default (logger, validateResponse) => (context, request, response) => {
   // Prevent sending response if headers are already sent (e.g., after redirect)
@@ -26,15 +27,13 @@ export default (logger, validateResponse) => (context, request, response) => {
       )
     : null
   if (valid?.errors) {
-    if (logger) {
-      logger.error({
-        message: 'Response validation failed',
-        errors: valid.errors,
-        operation: context.operation,
-        statusCode: response.statusCode,
-        response: context.response
-      })
-    }
+    safeLog(logger, 'error', {
+      message: 'Response validation failed',
+      errors: valid.errors,
+      operation: context.operation,
+      statusCode: response.statusCode,
+      response: context.response
+    })
     if (!response.headersSent) {
       response.type('json')
       return response.status(502).json({

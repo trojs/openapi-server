@@ -30,6 +30,7 @@
         "src/dates.js",
         "src/express-callback.js",
         "src/operation-ids.js",
+        "src/safe-log.js",
         "src/handlers/not-found.js",
         "src/handlers/request-validation.js",
         "src/handlers/response-validation.js",
