@@ -1,7 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert'
+import express from 'express'
+import supertest from 'supertest'
+import { OpenAPIBackend } from 'openapi-backend'
 import { setupRouter } from './router.js'
 import openAPISpecification from './__fixtures__/spec.js'
+import makeResponseValidation from './handlers/response-validation.js'
 
 const envExample = {
   SECRET: 'test',
@@ -34,6 +38,108 @@ const resMock = {
 }
 
 test('Test the router', async (t) => {
+  await t.test('It should send an explicitly typed HTML response without JSON encoding', async () => {
+    const app = express()
+    const html = '<!doctype html><p>Mock login</p>'
+    const handler = makeResponseValidation(logger, true)
+    app.get('/html', (request, response) => {
+      response.type('html')
+      return handler({
+        response: html,
+        operation: {},
+        api: { validateResponse: () => ({ errors: null }) }
+      }, request, response)
+    })
+
+    await Promise.all([undefined, 'application/json', 'text/html', '*/*'].map(async (accept) => {
+      let request = supertest(app).get('/html')
+      if (accept) request = request.set('Accept', accept)
+      const response = await request
+      assert.match(response.headers['content-type'], /^text\/html/)
+      assert.strictEqual(response.text, html, `Accept: ${accept ?? '(absent)'}`)
+    }))
+  })
+
+  await t.test('It should preserve JSON serialization for default and explicitly typed JSON responses', async () => {
+    const app = express()
+    const handler = makeResponseValidation(logger, true)
+    app.get('/:kind', (request, response) => {
+      if (request.params.kind === 'explicit') response.type('json')
+      return handler({
+        response: 'a string',
+        operation: {},
+        api: { validateResponse: () => ({ errors: null }) }
+      }, request, response)
+    })
+
+    await Promise.all([['default', undefined], ['explicit', 'text/html']].map(async ([path, accept]) => {
+      let request = supertest(app).get(`/${path}`)
+      if (accept) request = request.set('Accept', accept)
+      const response = await request
+      assert.match(response.headers['content-type'], /^application\/json/)
+      assert.strictEqual(response.body, 'a string')
+    }))
+  })
+
+  await t.test('It should JSON-encode strings for explicit structured JSON content types', async () => {
+    const app = express()
+    const handler = makeResponseValidation(logger, true)
+    app.get('/', (request, response) => {
+      response.setHeader('Content-Type', 'application/vnd.example+json; charset=utf-8')
+      return handler({
+        response: 'a string',
+        operation: {},
+        api: { validateResponse: () => ({ errors: null }) }
+      }, request, response)
+    })
+
+    await Promise.all([undefined, 'text/html'].map(async (accept) => {
+      let request = supertest(app).get('/')
+      if (accept) request = request.set('Accept', accept)
+      const response = await request
+      assert.match(response.headers['content-type'], /^application\/vnd\.example\+json/)
+      assert.strictEqual(response.body, 'a string')
+    }))
+  })
+
+  await t.test('It should use a JSON content type for response validation errors', async () => {
+    const operation = {
+      operationId: 'getPage',
+      responses: {
+        200: {
+          description: 'Page',
+          content: {
+            'text/html': { schema: { type: 'string' } },
+            'application/json': { schema: { type: 'object' } }
+          }
+        }
+      }
+    }
+    const api = new OpenAPIBackend({
+      definition: {
+        openapi: '3.0.3',
+        info: { title: 'Test', version: '1.0.0' },
+        paths: { '/': { get: operation } }
+      }
+    })
+    await api.init()
+    const app = express()
+    const handler = makeResponseValidation(logger, true)
+    app.get('/', (request, response) => {
+      response.type('html')
+      return handler({
+        response: '<p>Hello</p>',
+        operation: api.router.getOperation('getPage'),
+        api
+      }, request, response)
+    })
+
+    const result = await supertest(app).get('/')
+    assert.strictEqual(result.status, 502)
+    assert.match(result.headers['content-type'], /^application\/json/)
+    assert.strictEqual(result.body.message, 'Bad response')
+  })
+
   await t.test(
     'It should response with a nice message if the response is invalid',
     async () => {

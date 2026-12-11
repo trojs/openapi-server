@@ -36,6 +36,7 @@ export default (logger, validateResponse) => (context, request, response) => {
       })
     }
     if (!response.headersSent) {
+      response.type('json')
       return response.status(502).json({
         errors: valid.errors,
         status: 502,
@@ -50,8 +51,11 @@ export default (logger, validateResponse) => (context, request, response) => {
     return response.end()
   }
 
-  const contentType = request?.headers?.accept ?? 'application/json'
-  if (contentType === 'application/json') {
+  const responseContentType = response.getHeader?.('content-type')
+  const contentType = responseContentType
+    ? String(responseContentType).split(';')[0].trim().toLowerCase()
+    : request?.headers?.accept ?? 'application/json'
+  if (contentType === 'application/json' || (responseContentType && contentType.endsWith('+json'))) {
     return response.json(body)
   }
 
