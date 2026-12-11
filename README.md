@@ -67,6 +67,20 @@ getTest: ({ parameters }) =>
 
 parameters are query param's from the url of a get request, parsed by the type defined in the OpenAPI spec.
 
+For non-JSON responses, set the response content type in the controller and
+return the body. The framework validates and sends it using that content type:
+
+```javascript
+getPage: ({ response }) => {
+  response.type('html')
+  return '<!doctype html><p>Hello</p>'
+}
+```
+
+Without an explicit response content type, the framework retains its existing
+`Accept`-based response handling. Controllers should reject unacceptable media
+types when content negotiation is required.
+
 ### Sentry
 
 Pass a `sentry` object to `setupServer` to enable Sentry.

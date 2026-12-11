@@ -50,7 +50,10 @@ export default (logger, validateResponse) => (context, request, response) => {
     return response.end()
   }
 
-  const contentType = request?.headers?.accept ?? 'application/json'
+  const responseContentType = response.getHeader?.('content-type')
+  const contentType = responseContentType
+    ? String(responseContentType).split(';')[0].trim().toLowerCase()
+    : request?.headers?.accept ?? 'application/json'
   if (contentType === 'application/json') {
     return response.json(body)
   }
