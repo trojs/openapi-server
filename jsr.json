@@ -1,6 +1,6 @@
 {
     "name": "@trojs/openapi-server",
-    "version": "5.0.2",
+    "version": "5.1.0",
     "license": "MIT",
     "exports": "./src/server.js",
     "publish": {
