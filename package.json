@@ -15,6 +15,8 @@
         "cpd": "jscpd src",
         "vulnerabilities": "npm audit --omit=dev",
         "build:types": "tsc",
+        "build:jsr": "rm -rf types && npm run build:types && node scripts/create-type-stubs.js",
+        "check:jsr": "npm run build:jsr && jsr publish --dry-run --allow-dirty",
         "prepublishOnly": "rm -rf types && npm run build:types"
     },
     "type": "module",
@@ -45,6 +47,7 @@
         "eslint": "^10.0.0",
         "globals": "^17.0.0",
         "jscpd": "^5.0.0",
+        "jsr": "^0.16.0",
         "prettier": "^3.3.3",
         "supertest": "^7.0.0",
         "typescript": "^6.0.0"

@@ -1,0 +1,22 @@
+{
+    "name": "@trojs/openapi-server",
+    "version": "5.0.2",
+    "license": "MIT",
+    "exports": "./src/server.js",
+    "publish": {
+        "include": [
+            "LICENSE",
+            "README.md",
+            "UPGRADING.md",
+            "package.json",
+            "src/**/*.js",
+            "types/**/*.d.ts",
+            "types/*.js"
+        ],
+        "exclude": [
+            "!types",
+            "**/*.test.js",
+            "src/__fixtures__"
+        ]
+    }
+}
