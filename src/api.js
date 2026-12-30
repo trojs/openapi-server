@@ -4,17 +4,38 @@ import crypto from 'node:crypto'
 import { setupRouter } from './router.js'
 
 /**
+ * A handler of openapi-backend.
  * @typedef {import('openapi-backend').Handler} Handler
+ */
+
+/**
+ * The options of the Ajv validator.
  * @typedef {import('ajv').Options} AjvOpts
+ */
+
+/**
+ * A function to customize the Ajv validator.
  * @typedef {import('openapi-backend').AjvCustomizer} AjvCustomizer
+ */
+
+/**
+ * The logger that is used for access logs and errors.
  * @typedef {object} Logger
  * @property {Function} error
  * @property {Function} warn
  * @property {Function} info
  * @property {Function} debug
+ */
+
+/**
+ * A handler for a security scheme in the OpenAPI specification.
  * @typedef {object} SecurityHandler
  * @property {string} name
  * @property {Handler} handler
+ */
+
+/**
+ * The configuration of a single API.
  * @typedef {object} ApiSchema
  * @property {string} version
  * @property {object} specification
@@ -38,7 +59,6 @@ import { setupRouter } from './router.js'
  * Setup the server for a specific API, so every server can run multiple instances of the API,
  * like different versions, for e.g. different clients
  */
-
 export class Api {
   /**
    * Create a new instance of the API
@@ -81,6 +101,10 @@ export class Api {
     this.middleware = middleware
   }
 
+  /**
+   * Create the Express router, with the API, the Swagger UI and the API docs.
+   * @returns {import('express').Router}
+   */
   setup () {
     const router = express.Router()
 
