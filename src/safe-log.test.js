@@ -8,6 +8,7 @@ const exampleMessage = 'Example'
 const fail = () => {
   throw new Error('Logger is broken')
 }
+const successPath = '/success'
 const brokenLogger = { debug: fail, info: fail, warn: fail, error: fail }
 
 const response = {
@@ -29,7 +30,7 @@ const specification = {
   openapi: '3.0.0',
   info: { title: exampleMessage, version: '1.0.0' },
   paths: {
-    '/success': makeOperation('success'),
+    [successPath]: makeOperation('success'),
     '/client-error': makeOperation('clientError'),
     '/server-error': makeOperation('serverError'),
     '/invalid-response': makeOperation('invalidResponse'),
@@ -46,7 +47,7 @@ const controllers = {
   },
   invalidResponse: () => ({ message: 42 }),
   redirect: ({ response: serverResponse }) => {
-    serverResponse.redirect('/v1/success')
+    serverResponse.redirect(`/v1${successPath}`)
   }
 }
 
@@ -87,7 +88,7 @@ test('Test the server with a logger that fails', async (t) => {
   const request = await makeRequest(brokenLogger)
 
   await t.test('It should still return the response', async () => {
-    const { status, body } = await request.get('/v1/success')
+    const { status, body } = await request.get(`/v1${successPath}`)
     assert.strictEqual(status, 200)
     assert.deepStrictEqual(body, { message: 'ok' })
   })
@@ -120,7 +121,7 @@ test('Test a response that is already sent by the controller', async (t) => {
 
     const { status, headers } = await request.get('/v1/redirect')
     assert.strictEqual(status, 302)
-    assert.strictEqual(headers.location, '/v1/success')
+    assert.strictEqual(headers.location, `/v1${successPath}`)
     assert.deepStrictEqual(errors, [])
   })
 })
