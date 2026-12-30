@@ -44,15 +44,37 @@ const defaultDataCollection = {
 }
 
 /**
+ * The Express request.
  * @typedef {import('express-serve-static-core').Request} Request
+ */
+
+/**
+ * The Express response.
  * @typedef {import('express-serve-static-core').Response} Response
+ */
+
+/**
+ * The context of openapi-backend, with the parsed request and the matched operation.
  * @typedef {import('openapi-backend').Context} Context
+ */
+
+/**
+ * The configuration of a single API.
  * @typedef {import('./api.js').ApiSchema} ApiSchema
+ */
+
+/**
+ * The logger that is used for access logs and errors.
  * @typedef {import('./api.js').Logger} Logger
+ */
+
+/**
+ * The Express application.
  * @typedef {import('express').Express} Express
  */
 
 /**
+ * The data that every controller receives, `T` is the type of the request body.
  * @template [T=unknown]
  * @typedef {object} Controller
  * @property {Context=} context
@@ -67,6 +89,7 @@ const defaultDataCollection = {
  */
 
 /**
+ * The Sentry options, Sentry is only used if you add them.
  * @typedef {object} SentryConfig
  * @property {string=} dsn
  * @property {number=} tracesSampleRate
@@ -80,7 +103,7 @@ const defaultDataCollection = {
  */
 
 /**
- * Setup the server
+ * Setup an Express server for one or more APIs, based on their OpenAPI specification.
  * @async
  * @param {object} params
  * @param {ApiSchema[]} params.apis
@@ -92,8 +115,14 @@ const defaultDataCollection = {
  * @param {any[]=} params.middleware
  * @param {string|number=} params.maximumBodySize
  * @returns {Promise<{ app: Express }>}
+ * @example
+ * const { openAPISpecification } = await openAPI({ file: './openapi.json', base: import.meta.url })
+ * const { app } = await setupServer({
+ *   apis: [{ version: 'v1', specification: openAPISpecification, controllers }]
+ * })
+ * app.listen(3000)
  */
-export const setupServer = async ({
+export async function setupServer ({
   apis,
   origin = '*',
   staticFolder,
@@ -102,7 +131,7 @@ export const setupServer = async ({
   version = '1.0.0',
   middleware = [],
   maximumBodySize = undefined
-}) => {
+}) {
   const corsOptions = {
     origin
   }
