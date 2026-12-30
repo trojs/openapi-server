@@ -1,3 +1,4 @@
+/* @ts-self-types="../types/server.d.ts" */
 import express from 'express'
 import cors from 'cors'
 import compression from 'compression'

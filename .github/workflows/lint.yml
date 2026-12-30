@@ -17,5 +17,6 @@ jobs:
         run: |
           npm ci
           npm run lint
+          npm run check:jsr
         env:
           CI: true

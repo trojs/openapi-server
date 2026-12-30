@@ -11,6 +11,8 @@ Create easy a webserver API first with a OpenAPI spec.
 `npm install @trojs/openapi-server`
 or
 `yarn add @trojs/openapi-server`
+or
+`deno add jsr:@trojs/openapi-server`
 
 ## Test the package
 
