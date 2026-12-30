@@ -18,6 +18,9 @@ jobs:
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for npm trusted publishing
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,11 +55,9 @@ jobs:
           git checkout ${{ steps.get_branch.outputs.branch }}
           git reset --hard "refs/tags/${TAG}" # Ensure code matches the tag
           git pull origin ${{ steps.get_branch.outputs.branch }}
-          npm version $TAG --no-git-tag-version
+          npm version $TAG --no-git-tag-version --allow-same-version
           git add package.json package-lock.json
           git commit -m "ci: set version to $TAG [skip ci]" || true
           git push origin ${{ steps.get_branch.outputs.branch }}
       - run: npm run build --if-present
       - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.npm_token }}
