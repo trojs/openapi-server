@@ -202,7 +202,7 @@ test('Test the server', async (t) => {
                 type: 'integer'
               },
               schemaPath:
-                                '#/properties/query/properties/size/type'
+                '#/properties/query/properties/size/type'
             },
             {
               instancePath: '/query/page',
@@ -212,7 +212,7 @@ test('Test the server', async (t) => {
                 type: 'integer'
               },
               schemaPath:
-                                '#/properties/query/properties/page/type'
+                '#/properties/query/properties/page/type'
             }
           ]
         }

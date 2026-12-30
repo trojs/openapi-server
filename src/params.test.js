@@ -43,7 +43,7 @@ const TestCases = [
   },
   {
     description:
-            'Get the default values from the schema if no query params are given',
+      'Get the default values from the schema if no query params are given',
     query: {},
     spec: [
       {
@@ -77,7 +77,7 @@ const TestCases = [
   },
   {
     description:
-            'Dont get the example values from the schema if no query params are given and mock is not enabled',
+      'Dont get the example values from the schema if no query params are given and mock is not enabled',
     query: {},
     spec: [
       {
@@ -95,7 +95,7 @@ const TestCases = [
   },
   {
     description:
-            'Get the example values from the schema if no query params are given and mock is enabled',
+      'Get the example values from the schema if no query params are given and mock is enabled',
     query: {},
     spec: [
       {
@@ -116,7 +116,7 @@ const TestCases = [
   },
   {
     description:
-            'It should not throw if no query params are given and mock is not enabled',
+      'It should not throw if no query params are given and mock is not enabled',
     query: undefined,
     spec: [
       {
@@ -135,7 +135,7 @@ const TestCases = [
   },
   {
     description:
-            'It should not throw if no query params are given and mock is enabled',
+      'It should not throw if no query params are given and mock is enabled',
     query: undefined,
     spec: [
       {
@@ -185,7 +185,7 @@ const TestCases = [
   },
   {
     description:
-            'It should set the boolean value to false on a string with the value false',
+      'It should set the boolean value to false on a string with the value false',
     query: { ok: 'false' },
     spec: [
       {

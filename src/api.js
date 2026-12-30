@@ -132,8 +132,7 @@ export class Api {
     this.middleware.forEach((fn) => router.use(fn))
 
     router.use((request, response) =>
-      api.handleRequest(request, request, response)
-    )
+      api.handleRequest(request, request, response))
 
     return router
   }

@@ -10,7 +10,5 @@ export const operationIds = ({ specification }) =>
   Object.values(specification.paths)
     .map((path) =>
       Object.entries(path).map(([operation, data]) =>
-        operations.includes(operation) ? data.operationId : null
-      )
-    )
+        operations.includes(operation) ? data.operationId : null))
     .flat()

@@ -137,7 +137,7 @@ test('Test the server', async (t) => {
             {
               instancePath: '/query/page',
               schemaPath:
-                                '#/properties/query/properties/page/type',
+                '#/properties/query/properties/page/type',
               keyword: 'type',
               params: {
                 type: 'integer'
